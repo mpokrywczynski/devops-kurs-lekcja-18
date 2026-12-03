@@ -1,0 +1,76 @@
+---
+- name: Utwardzenie serwera
+  hosts: serwery
+  become: true
+  tasks:
+    - name: Pakiety bazowe są zainstalowane
+      ansible.builtin.apt:
+        name:
+          - htop
+          - curl
+          - vim
+          - unattended-upgrades
+        state: present
+        update_cache: true
+
+    - name: Strefa czasowa jest ustawiona
+      community.general.timezone:
+        name: Europe/Warsaw
+
+    - name: Użytkownik administracyjny istnieje
+      ansible.builtin.user:
+        name: admin
+        groups: sudo
+        append: true
+        shell: /bin/bash
+
+    - name: Administrator loguje się kluczem
+      ansible.posix.authorized_key:
+        user: admin
+        key: "{{ lookup('file', '~/.ssh/id_ed25519.pub') }}"
+
+    # Ustawienia SSH w osobnym pliku 00-...: sshd bierze PIERWSZĄ wartość,
+    # a pliki z sshd_config.d czyta przed resztą sshd_config.
+    - name: Logowanie roota przez SSH jest wyłączone
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config.d/00-hardening.conf
+        create: true
+        mode: "0644"
+        regexp: '^PermitRootLogin'
+        line: PermitRootLogin no
+        validate: sshd -t -f %s
+      notify: Przeładuj SSH
+
+    - name: Logowanie hasłem przez SSH jest wyłączone
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config.d/00-hardening.conf
+        create: true
+        mode: "0644"
+        regexp: '^PasswordAuthentication'
+        line: PasswordAuthentication no
+        validate: sshd -t -f %s
+      notify: Przeładuj SSH
+
+    - name: Limit prób logowania jest ustawiony
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config.d/00-hardening.conf
+        create: true
+        mode: "0644"
+        regexp: '^MaxAuthTries'
+        line: MaxAuthTries 3
+        validate: sshd -t -f %s
+      notify: Przeładuj SSH
+
+    - name: Automatyczne aktualizacje bezpieczeństwa są włączone
+      ansible.builtin.copy:
+        content: |
+          APT::Periodic::Update-Package-Lists "1";
+          APT::Periodic::Unattended-Upgrade "1";
+        dest: /etc/apt/apt.conf.d/20auto-upgrades
+        mode: "0644"
+
+  handlers:
+    - name: Przeładuj SSH
+      ansible.builtin.service:
+        name: ssh
+        state: reloaded
