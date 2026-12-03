@@ -1,0 +1,8 @@
+# Raport o flocie
+
+| Host | Adres IP | System | Rdzenie | Pamięć (MB) | Grupy |
+|------|----------|--------|---------|-------------|-------|
+{% for h in groups['all'] | sort %}
+{% set f = hostvars[h]['ansible_facts'] %}
+| {{ h }} | {{ f['default_ipv4']['address'] | default('-') }} | {{ f['distribution'] }} {{ f['distribution_version'] }} | {{ f['processor_vcpus'] }} | {{ f['memtotal_mb'] }} | {{ hostvars[h]['group_names'] | join(', ') }} |
+{% endfor %}

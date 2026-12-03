@@ -1,0 +1,15 @@
+---
+- name: Zebranie faktów ze wszystkich węzłów
+  hosts: all
+  gather_facts: true
+  tasks: []
+
+- name: Raport o flocie na maszynie sterującej
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Raport floty jest wygenerowany
+      ansible.builtin.template:
+        src: templates/raport-floty.md.j2
+        dest: "{{ playbook_dir }}/raport-floty.md"
+        mode: "0644"
