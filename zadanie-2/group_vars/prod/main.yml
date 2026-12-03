@@ -1,0 +1,4 @@
+---
+nginx_worker_processes: auto
+nginx_log_level: warn
+nginx_domena: sklep.lab.local

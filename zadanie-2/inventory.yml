@@ -1,0 +1,41 @@
+---
+# Nazwy grup są w Ansible globalne, dlatego web/db każdego środowiska mają prefiks
+# (dev_web, prod_web...). Wspólne grupy web i db zbierają je z powrotem.
+all:
+  vars:
+    ansible_connection: local
+  children:
+    dev:
+      children:
+        dev_web:
+          hosts:
+            dev-web1:
+        dev_db:
+          hosts:
+            dev-db1:
+    staging:
+      children:
+        staging_web:
+          hosts:
+            staging-web1:
+        staging_db:
+          hosts:
+            staging-db1:
+    prod:
+      children:
+        prod_web:
+          hosts:
+            prod-web1:
+        prod_db:
+          hosts:
+            prod-db1:
+    web:
+      children:
+        dev_web:
+        staging_web:
+        prod_web:
+    db:
+      children:
+        dev_db:
+        staging_db:
+        prod_db:
