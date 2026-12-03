@@ -1,0 +1,4 @@
+---
+nginx_worker_processes: 1
+nginx_log_level: debug
+nginx_domena: dev.sklep.lab.local

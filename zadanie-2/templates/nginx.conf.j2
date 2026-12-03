@@ -1,0 +1,15 @@
+# {{ ansible_managed }}
+worker_processes {{ nginx_worker_processes }};
+error_log /var/log/nginx/error.log {{ nginx_log_level }};
+
+events {
+    worker_connections 1024;
+}
+
+http {
+    server {
+        listen 80;
+        server_name {{ nginx_domena }};
+        root /var/www/{{ nginx_domena }};
+    }
+}

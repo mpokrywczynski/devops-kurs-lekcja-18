@@ -1,0 +1,10 @@
+---
+- name: Konfiguracja serwerów WWW
+  hosts: web
+  gather_facts: false
+  tasks:
+    - name: Konfiguracja Nginx jest wygenerowana
+      ansible.builtin.template:
+        src: templates/nginx.conf.j2
+        dest: "{{ playbook_dir }}/{{ inventory_hostname }}.conf"
+        mode: "0644"

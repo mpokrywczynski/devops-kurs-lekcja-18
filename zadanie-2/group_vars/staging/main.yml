@@ -1,0 +1,4 @@
+---
+nginx_worker_processes: 2
+nginx_log_level: info
+nginx_domena: staging.sklep.lab.local
